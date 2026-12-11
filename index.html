@@ -6,61 +6,147 @@
   <title>BioDox College</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      #appShell, #protocolModal, #recordModal { display: none !important; }
+      #printModal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        backdrop-filter: none !important;
+      }
+      #printModalBox, #printScrollArea {
+        display: block !important;
+        position: static !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #printControls { display: none !important; }
+      .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
-  <!-- Top Navbar -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
-    <div class="flex items-center gap-2">
-      <span class="bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded text-sm">BD</span>
-      <h1 class="font-bold text-lg tracking-tight">BioDox <span class="text-emerald-400 text-sm font-medium">College</span></h1>
-    </div>
-    <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-slate-800 hover:bg-red-500/20 hover:text-red-400 px-3 py-1.5 rounded-lg border border-slate-700">
-      Logout
-    </button>
-  </header>
-
-  <main class="max-w-md mx-auto p-4 pb-20">
-    <!-- Status Banner -->
-    <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
-
-    <!-- ==================== AUTH VIEW ==================== -->
-    <section id="authView" class="space-y-4">
-      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button id="tabLogin" onclick="setAuthMode('login')" class="py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-slate-950">Login</button>
-        <button id="tabSignup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-sm font-semibold text-slate-400">Register</button>
+  <div id="appShell">
+    <!-- Top Navbar -->
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-2">
+        <span class="bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded text-sm">BD</span>
+        <h1 class="font-bold text-lg tracking-tight">BioDox <span class="text-emerald-400 text-sm font-medium">College</span></h1>
       </div>
+      <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-slate-800 hover:bg-red-500/20 hover:text-red-400 px-3 py-1.5 rounded-lg border border-slate-700">
+        Logout
+      </button>
+    </header>
 
-      <!-- Login Form -->
-      <form id="loginForm" onsubmit="handleLogin(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-        <h2 class="font-bold text-base">Welcome Back</h2>
-        <input id="loginEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="loginPass" type="password" required placeholder="Password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-          Sign In
-        </button>
-      </form>
+    <main class="max-w-md mx-auto p-4 pb-20">
+      <!-- Status Banner -->
+      <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
 
-      <!-- Registration Box -->
-      <div id="signupBox" class="hidden space-y-4">
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="roleProfBtn" onclick="setSignupRole('professor')" class="py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold">
-            Professor
+      <!-- ==================== AUTH VIEW ==================== -->
+      <section id="authView" class="space-y-4">
+        <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <button id="tabLogin" onclick="setAuthMode('login')" class="py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-slate-950">Login</button>
+          <button id="tabSignup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-sm font-semibold text-slate-400">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+          <h2 class="font-bold text-base">Welcome Back</h2>
+          <input id="loginEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="loginPass" type="password" required placeholder="Password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Sign In
           </button>
-          <button type="button" id="roleStudBtn" onclick="setSignupRole('student')" class="py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold">
-            Student
+        </form>
+
+        <!-- Registration Box -->
+        <div id="signupBox" class="hidden space-y-4">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="roleProfBtn" onclick="setSignupRole('professor')" class="py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold">
+              Professor
+            </button>
+            <button type="button" id="roleStudBtn" onclick="setSignupRole('student')" class="py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold">
+              Student
+            </button>
+          </div>
+
+          <!-- Professor Signup -->
+          <form id="profSignupForm" onsubmit="handleProfSignup(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+            <h2 class="font-bold text-base text-emerald-400">Professor Registration</h2>
+            <input id="pName" required placeholder="Full Name (e.g., Dr. A. Sharma)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="pEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="pPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="pCollege" required placeholder="College Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="pUni" placeholder="University (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <select id="pLab" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+              <option value="">Select Your Core Lab...</option>
+              <option>Microbiology</option>
+              <option>Biochemistry</option>
+              <option>Cytology</option>
+              <option>Immunology</option>
+              <option>Molecular Biology</option>
+              <option>Culture Labs</option>
+            </select>
+            <input id="pEquip" placeholder="Key Lab Equipment (e.g., Autoclave, Spectrophotometer)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+              Create Professor Account
+            </button>
+          </form>
+
+          <!-- Student Signup -->
+          <form id="studSignupForm" onsubmit="handleStudSignup(event)" class="hidden bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+            <h2 class="font-bold text-base text-sky-400">Student Registration</h2>
+            <div class="flex gap-2">
+              <input id="sBatchCode" required placeholder="Enter Batch Code (e.g., BT-26-A1B2)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm uppercase" />
+              <button type="button" onclick="verifyBatchCode('sBatchCode', 'batchPreview')" class="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs">Verify</button>
+            </div>
+            <div id="batchPreview" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-1"></div>
+
+            <input id="sName" required placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="sRoll" required placeholder="College Roll Number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="sEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <input id="sPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+            <button type="submit" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+              Enroll & Create Account
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== COMPLETE PROFILE RECOVERY VIEW ==================== -->
+      <section id="completeProfileView" class="hidden space-y-4">
+        <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl space-y-1">
+          <div class="text-amber-400 font-bold text-sm">Finish Setting Up Your Profile</div>
+          <p id="loggedInEmailTxt" class="text-xs text-slate-300"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="recProfBtn" onclick="setRecoveryRole('professor')" class="py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold">
+            I'm a Professor
+          </button>
+          <button type="button" id="recStudBtn" onclick="setRecoveryRole('student')" class="py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold">
+            I'm a Student
           </button>
         </div>
 
-        <!-- Professor Signup -->
-        <form id="profSignupForm" onsubmit="handleProfSignup(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-          <h2 class="font-bold text-base text-emerald-400">Professor Registration</h2>
-          <input id="pName" required placeholder="Full Name (e.g., Dr. A. Sharma)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="pEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="pPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="pCollege" required placeholder="College Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="pUni" placeholder="University (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <select id="pLab" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+        <form id="recProfForm" onsubmit="saveRecoveredProf(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+          <input id="rpName" required placeholder="Full Name (e.g., Dr. A. Sharma)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="rpCollege" required placeholder="College Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="rpUni" placeholder="University (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <select id="rpLab" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
             <option value="">Select Your Core Lab...</option>
             <option>Microbiology</option>
             <option>Biochemistry</option>
@@ -69,210 +155,236 @@
             <option>Molecular Biology</option>
             <option>Culture Labs</option>
           </select>
-          <input id="pEquip" placeholder="Key Lab Equipment (e.g., Autoclave, Spectrophotometer)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-            Create Professor Account
+          <input id="rpEquip" placeholder="Key Lab Equipment (e.g., Autoclave, Spectrophotometer)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Save Professor Profile
           </button>
         </form>
 
-        <!-- Student Signup -->
-        <form id="studSignupForm" onsubmit="handleStudSignup(event)" class="hidden bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-          <h2 class="font-bold text-base text-sky-400">Student Registration</h2>
+        <form id="recStudForm" onsubmit="saveRecoveredStud(event)" class="hidden bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
           <div class="flex gap-2">
-            <input id="sBatchCode" required placeholder="Enter Batch Code (e.g., BT-26-A1B2)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm uppercase" />
-            <button type="button" onclick="verifyBatchCode('sBatchCode', 'batchPreview')" class="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs">Verify</button>
+            <input id="rsBatchCode" required placeholder="Enter Batch Code (e.g., BT-26-A1B2)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm uppercase" />
+            <button type="button" onclick="verifyBatchCode('rsBatchCode', 'recBatchPreview')" class="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs">Verify</button>
           </div>
-          <div id="batchPreview" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-1"></div>
-
-          <input id="sName" required placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="sRoll" required placeholder="College Roll Number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="sEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <input id="sPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-          <button type="submit" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-            Enroll & Create Account
+          <div id="recBatchPreview" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-1"></div>
+          <input id="rsName" required placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="rsRoll" required placeholder="College Roll Number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit" class="w-full bg-sky-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Save Student Profile
           </button>
         </form>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== COMPLETE PROFILE RECOVERY VIEW ==================== -->
-    <section id="completeProfileView" class="hidden space-y-4">
-      <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl space-y-1">
-        <div class="text-amber-400 font-bold text-sm">Finish Setting Up Your Profile</div>
-        <p id="loggedInEmailTxt" class="text-xs text-slate-300"></p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="recProfBtn" onclick="setRecoveryRole('professor')" class="py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold">
-          I'm a Professor
-        </button>
-        <button type="button" id="recStudBtn" onclick="setRecoveryRole('student')" class="py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold">
-          I'm a Student
-        </button>
-      </div>
-
-      <form id="recProfForm" onsubmit="saveRecoveredProf(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-        <input id="rpName" required placeholder="Full Name (e.g., Dr. A. Sharma)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="rpCollege" required placeholder="College Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="rpUni" placeholder="University (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <select id="rpLab" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
-          <option value="">Select Your Core Lab...</option>
-          <option>Microbiology</option>
-          <option>Biochemistry</option>
-          <option>Cytology</option>
-          <option>Immunology</option>
-          <option>Molecular Biology</option>
-          <option>Culture Labs</option>
-        </select>
-        <input id="rpEquip" placeholder="Key Lab Equipment (e.g., Autoclave, Spectrophotometer)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-          Save Professor Profile
-        </button>
-      </form>
-
-      <form id="recStudForm" onsubmit="saveRecoveredStud(event)" class="hidden bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
-        <div class="flex gap-2">
-          <input id="rsBatchCode" required placeholder="Enter Batch Code (e.g., BT-26-A1B2)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm uppercase" />
-          <button type="button" onclick="verifyBatchCode('rsBatchCode', 'recBatchPreview')" class="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs">Verify</button>
+      <!-- ==================== PROFESSOR DASHBOARD ==================== -->
+      <section id="profDash" class="hidden space-y-4">
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+          <span id="profLabBadge" class="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2"></span>
+          <h2 id="profWelcome" class="font-bold text-lg"></h2>
+          <p id="profCollegeTxt" class="text-xs text-slate-400"></p>
         </div>
-        <div id="recBatchPreview" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-1"></div>
-        <input id="rsName" required placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <input id="rsRoll" required placeholder="College Roll Number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
-        <button type="submit" class="w-full bg-sky-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-          Save Student Profile
-        </button>
-      </form>
-    </section>
 
-    <!-- ==================== PROFESSOR DASHBOARD ==================== -->
-    <section id="profDash" class="hidden space-y-4">
-      <!-- Professor Header -->
-      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
-        <span id="profLabBadge" class="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2"></span>
-        <h2 id="profWelcome" class="font-bold text-lg"></h2>
-        <p id="profCollegeTxt" class="text-xs text-slate-400"></p>
-      </div>
+        <!-- Professor Navigation Tabs -->
+        <div class="grid grid-cols-4 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+          <button id="pTabBatches" onclick="setProfTab('batches')" class="py-2 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950">Batches</button>
+          <button id="pTabProtocols" onclick="setProfTab('protocols')" class="py-2 rounded-lg text-[11px] font-bold text-slate-400">Protocols</button>
+          <button id="pTabSchedule" onclick="setProfTab('schedule')" class="py-2 rounded-lg text-[11px] font-bold text-slate-400">Schedule</button>
+          <button id="pTabRecords" onclick="setProfTab('records')" class="py-2 rounded-lg text-[11px] font-bold text-slate-400">
+            Records <span id="pendingBadge" class="hidden ml-0.5 bg-amber-400 text-slate-950 px-1.5 rounded-full text-[10px]">0</span>
+          </button>
+        </div>
 
-      <!-- Professor Navigation Tabs -->
-      <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
-        <button id="pTabBatches" onclick="setProfTab('batches')" class="py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">Batches</button>
-        <button id="pTabProtocols" onclick="setProfTab('protocols')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Protocols</button>
-        <button id="pTabSchedule" onclick="setProfTab('schedule')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Schedule</button>
-      </div>
+        <!-- TAB 1: BATCHES -->
+        <div id="profTabBatches" class="space-y-4">
+          <form onsubmit="createBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm text-emerald-400">+ Create New Lab Batch</h3>
+            <input id="bClass" required placeholder="Class / Program (e.g., BSc Biotechnology)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="bSession" required placeholder="Session (2025-26)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+              <input id="bYear" required placeholder="Year/Sem (2nd Yr)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-xl text-sm">
+              Generate Batch Number
+            </button>
+          </form>
 
-      <!-- TAB 1: BATCHES -->
-      <div id="profTabBatches" class="space-y-4">
-        <form onsubmit="createBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
-          <h3 class="font-bold text-sm text-emerald-400">+ Create New Lab Batch</h3>
-          <input id="bClass" required placeholder="Class / Program (e.g., BSc Biotechnology)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <form onsubmit="joinExistingBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
+            <h3 class="font-bold text-sm text-slate-300">Link Your Lab to an Existing Batch</h3>
+            <div class="flex gap-2">
+              <input id="joinCode" required placeholder="Paste Batch Code" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase" />
+              <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-4 rounded-xl text-xs font-bold">Join</button>
+            </div>
+          </form>
+
+          <div class="space-y-2">
+            <h3 class="font-bold text-sm text-slate-400 px-1">Your Active Batches</h3>
+            <div id="profBatchList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PROTOCOLS -->
+        <div id="profTabProtocols" class="hidden space-y-4">
+          <form onsubmit="createProtocol(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm text-emerald-400">+ Write New Practical Protocol</h3>
+            <input id="protoTitle" required placeholder="Experiment Title (e.g., Gram Staining of Bacteria)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <textarea id="protoAim" rows="2" required placeholder="Aim of the experiment..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="protoPrinciple" rows="2" placeholder="Principle / Theory (optional)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="protoReq" rows="2" placeholder="Apparatus, Glassware & Reagents..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="protoSteps" rows="4" required placeholder="Step-by-step Procedure (put each step on a new line)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+            <textarea id="protoPrecautions" rows="2" placeholder="Lab Precautions & Safety Notes..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+            <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+              Save Protocol to Lab Library
+            </button>
+          </form>
+
+          <div class="space-y-2">
+            <h3 class="font-bold text-sm text-slate-400 px-1">Your Lab Protocols</h3>
+            <div id="profProtocolList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SCHEDULE -->
+        <div id="profTabSchedule" class="hidden space-y-4">
+          <form onsubmit="scheduleSession(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-sm text-emerald-400">+ Schedule Practical for a Batch</h3>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Select Batch</label>
+              <select id="schedBatch" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Select Protocol</label>
+              <select id="schedProto" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Practical Date</label>
+              <input id="schedDate" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <input id="schedNotes" placeholder="Pre-lab Note (e.g., Bring lab coat & 2 glass slides)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+              Publish Practical Schedule
+            </button>
+          </form>
+
+          <div class="space-y-2">
+            <h3 class="font-bold text-sm text-slate-400 px-1">Scheduled Lab Sessions</h3>
+            <div id="profSessionList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: STUDENT RECORD SUBMISSIONS & GRADING -->
+        <div id="profTabRecords" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h3 class="font-bold text-sm text-slate-300">Student Record Books</h3>
+            <select id="profRecordFilter" onchange="renderProfRecords()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300">
+              <option value="ALL">All Status</option>
+              <option value="Submitted">Pending Review</option>
+              <option value="Approved">Approved</option>
+              <option value="Needs Revision">Needs Revision</option>
+            </select>
+          </div>
+          <div id="profRecordList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== STUDENT DASHBOARD ==================== -->
+      <section id="studDash" class="hidden space-y-4">
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+          <span class="inline-block bg-sky-500/20 text-sky-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2">Student Portal</span>
+          <h2 id="studWelcome" class="font-bold text-lg"></h2>
+          <p id="studMeta" class="text-xs text-slate-400"></p>
+        </div>
+
+        <!-- Student Navigation Tabs -->
+        <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+          <button id="sTabPracticals" onclick="setStudTab('practicals')" class="py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">Practicals</button>
+          <button id="sTabCalculators" onclick="setStudTab('calculators')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Calculators</button>
+          <button id="sTabBatch" onclick="setStudTab('batch')" class="py-2 rounded-lg text-xs font-bold text-slate-400">My Batch</button>
+        </div>
+
+        <!-- TAB 1: PRACTICALS & RECORD SUBMISSIONS -->
+        <div id="studTabPracticals" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-bold text-sm text-slate-300">Scheduled Practicals</h3>
+            <select id="studLabFilter" onchange="renderStudSessions()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300">
+              <option value="ALL">All Labs</option>
+            </select>
+          </div>
+          <div id="studSessionList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 2: INTERACTIVE BIOTECH BENCH CALCULATORS -->
+        <div id="studTabCalculators" class="hidden space-y-4">
+          <!-- Calculator Sub-Selector -->
           <div class="grid grid-cols-2 gap-2">
-            <input id="bSession" required placeholder="Session (2025-26)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-            <input id="bYear" required placeholder="Year/Sem (2nd Yr)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <button id="cBtnMolarity" onclick="setCalc('molarity')" class="py-2 rounded-xl border border-sky-500 bg-sky-500/15 text-sky-300 text-xs font-bold">Molarity (g)</button>
+            <button id="cBtnDilution" onclick="setCalc('dilution')" class="py-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold">Dilution (C₁V₁)</button>
+            <button id="cBtnCfu" onclick="setCalc('cfu')" class="py-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold">CFU / mL</button>
+            <button id="cBtnOd" onclick="setCalc('od')" class="py-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold">Beer-Lambert OD</button>
           </div>
-          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-xl text-sm">
-            Generate Batch Number
-          </button>
-        </form>
 
-        <form onsubmit="joinExistingBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
-          <h3 class="font-bold text-sm text-slate-300">Link Your Lab to an Existing Batch</h3>
-          <div class="flex gap-2">
-            <input id="joinCode" required placeholder="Paste Batch Code" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase" />
-            <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-4 rounded-xl text-xs font-bold">Join</button>
+          <!-- 1. Molarity Calculator -->
+          <div id="calcMolarity" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div>
+              <h3 class="font-bold text-sm text-sky-400">Molarity Solution Prep</h3>
+              <p class="text-[11px] text-slate-400">Mass (g) = Molarity (M) × Mol. Wt (g/mol) × Volume (L)</p>
+            </div>
+            <input id="mMolarity" type="number" step="any" placeholder="Desired Molarity (M) e.g. 0.5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="mMw" type="number" step="any" placeholder="Molecular Weight (g/mol) e.g. 58.44 (NaCl)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="mVol" type="number" step="any" placeholder="Final Volume (mL) e.g. 250" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="runMolarity()" class="w-full bg-sky-500 text-slate-950 font-bold py-2 rounded-xl text-sm">Calculate Mass</button>
+            <div id="resMolarity" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-2"></div>
           </div>
-        </form>
 
-        <div class="space-y-2">
-          <h3 class="font-bold text-sm text-slate-400 px-1">Your Active Batches</h3>
-          <div id="profBatchList" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- TAB 2: PROTOCOLS -->
-      <div id="profTabProtocols" class="hidden space-y-4">
-        <form onsubmit="createProtocol(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
-          <h3 class="font-bold text-sm text-emerald-400">+ Write New Practical Protocol</h3>
-          <input id="protoTitle" required placeholder="Experiment Title (e.g., Gram Staining of Bacteria)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-          <textarea id="protoAim" rows="2" required placeholder="Aim of the experiment..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
-          <textarea id="protoPrinciple" rows="2" placeholder="Principle / Theory (optional)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
-          <textarea id="protoReq" rows="2" placeholder="Apparatus, Glassware & Reagents..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
-          <textarea id="protoSteps" rows="4" required placeholder="Step-by-step Procedure (put each step on a new line)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
-          <textarea id="protoPrecautions" rows="2" placeholder="Lab Precautions & Safety Notes..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
-          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-            Save Protocol to Lab Library
-          </button>
-        </form>
-
-        <div class="space-y-2">
-          <h3 class="font-bold text-sm text-slate-400 px-1">Your Lab Protocols</h3>
-          <div id="profProtocolList" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- TAB 3: SCHEDULE LAB SESSIONS -->
-      <div id="profTabSchedule" class="hidden space-y-4">
-        <form onsubmit="scheduleSession(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
-          <h3 class="font-bold text-sm text-emerald-400">+ Schedule Practical for a Batch</h3>
-          <div>
-            <label class="text-xs text-slate-400 block mb-1">Select Batch</label>
-            <select id="schedBatch" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+          <!-- 2. Dilution Calculator -->
+          <div id="calcDilution" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div>
+              <h3 class="font-bold text-sm text-sky-400">Stock Dilution (C₁V₁ = C₂V₂)</h3>
+              <p class="text-[11px] text-slate-400">Use the same concentration unit for C₁ and C₂ (e.g., M, %, or X).</p>
+            </div>
+            <input id="dC1" type="number" step="any" placeholder="Stock Conc (C₁) e.g. 10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="dC2" type="number" step="any" placeholder="Desired Conc (C₂) e.g. 1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="dV2" type="number" step="any" placeholder="Final Volume (V₂ in mL) e.g. 100" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="runDilution()" class="w-full bg-sky-500 text-slate-950 font-bold py-2 rounded-xl text-sm">Calculate Dilution</button>
+            <div id="resDilution" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-2"></div>
           </div>
-          <div>
-            <label class="text-xs text-slate-400 block mb-1">Select Protocol</label>
-            <select id="schedProto" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+
+          <!-- 3. CFU/mL Calculator -->
+          <div id="calcCfu" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div>
+              <h3 class="font-bold text-sm text-sky-400">Viable Cell Count (CFU / mL)</h3>
+              <p class="text-[11px] text-slate-400">CFU/mL = Colonies ÷ (Dilution Factor × Volume Plated in mL)</p>
+            </div>
+            <input id="cfuCount" type="number" step="any" placeholder="Colonies Counted (ideal 30–300) e.g. 145" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="cfuExp" type="number" step="1" placeholder="Serial Dilution Power (e.g. 4 for 10⁻⁴)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="cfuVol" type="number" step="any" value="0.1" placeholder="Volume Plated (mL) e.g. 0.1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="runCfu()" class="w-full bg-sky-500 text-slate-950 font-bold py-2 rounded-xl text-sm">Calculate CFU/mL</button>
+            <div id="resCfu" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-2"></div>
           </div>
-          <div>
-            <label class="text-xs text-slate-400 block mb-1">Practical Date</label>
-            <input id="schedDate" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+
+          <!-- 4. Beer-Lambert OD Calculator -->
+          <div id="calcOd" class="hidden bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div>
+              <h3 class="font-bold text-sm text-sky-400">Beer-Lambert Spectrophotometry</h3>
+              <p class="text-[11px] text-slate-400">A = ε · l · c  →  c = A ÷ (ε · l)</p>
+            </div>
+            <input id="odA" type="number" step="any" placeholder="Absorbance (OD) e.g. 0.42" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="odEps" type="number" step="any" placeholder="Molar Extinction Coeff ε (M⁻¹cm⁻¹) e.g. 6220" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="odL" type="number" step="any" value="1" placeholder="Cuvette Path Length l (cm) e.g. 1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="runOd()" class="w-full bg-sky-500 text-slate-950 font-bold py-2 rounded-xl text-sm">Calculate Concentration</button>
+            <div id="resOd" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-2"></div>
           </div>
-          <input id="schedNotes" placeholder="Pre-lab Note (e.g., Bring lab coat & 2 glass slides)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
-            Publish Practical Schedule
-          </button>
-        </form>
-
-        <div class="space-y-2">
-          <h3 class="font-bold text-sm text-slate-400 px-1">Scheduled Lab Sessions</h3>
-          <div id="profSessionList" class="space-y-2"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- ==================== STUDENT DASHBOARD ==================== -->
-    <section id="studDash" class="hidden space-y-4">
-      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
-        <span class="inline-block bg-sky-500/20 text-sky-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2">Student Portal</span>
-        <h2 id="studWelcome" class="font-bold text-lg"></h2>
-        <p id="studMeta" class="text-xs text-slate-400"></p>
-      </div>
-
-      <!-- Student Navigation Tabs -->
-      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
-        <button id="sTabPracticals" onclick="setStudTab('practicals')" class="py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">Lab Practicals</button>
-        <button id="sTabBatch" onclick="setStudTab('batch')" class="py-2 rounded-lg text-xs font-bold text-slate-400">My Batch & Labs</button>
-      </div>
-
-      <!-- TAB 1: PRACTICALS FEED -->
-      <div id="studTabPracticals" class="space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <h3 class="font-bold text-sm text-slate-300">Scheduled Practicals</h3>
-          <select id="studLabFilter" onchange="renderStudSessions()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300">
-            <option value="ALL">All Labs</option>
-          </select>
+        <!-- TAB 3: MY BATCH & PROFESSORS -->
+        <div id="studTabBatch" class="hidden space-y-4">
+          <div id="studBatchCard" class="bg-slate-900 p-4 rounded-2xl border border-sky-500/30 space-y-1"></div>
+          <div class="space-y-2">
+            <h3 class="font-bold text-sm text-slate-400 px-1">Your Enrolled Lab Professors</h3>
+            <div id="studProfList" class="space-y-2"></div>
+          </div>
         </div>
-        <div id="studSessionList" class="space-y-3"></div>
-      </div>
-
-      <!-- TAB 2: MY BATCH & PROFESSORS -->
-      <div id="studTabBatch" class="hidden space-y-4">
-        <div id="studBatchCard" class="bg-slate-900 p-4 rounded-2xl border border-sky-500/30 space-y-1"></div>
-        <div class="space-y-2">
-          <h3 class="font-bold text-sm text-slate-400 px-1">Your Enrolled Lab Professors</h3>
-          <div id="studProfList" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
+  </div>
 
   <!-- ==================== FULL PROTOCOL READER MODAL ==================== -->
   <div id="protocolModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
@@ -289,6 +401,76 @@
     </div>
   </div>
 
+  <!-- ==================== STUDENT RECORD SUBMISSION MODAL ==================== -->
+  <div id="recordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block bg-sky-500/20 text-sky-400 text-[11px] font-bold px-2 py-0.5 rounded-full mb-1">Practical Record Book</span>
+          <h3 id="recModalTitle" class="font-bold text-base leading-snug"></h3>
+        </div>
+        <button onclick="closeRecordModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+      <form id="recordForm" onsubmit="saveStudentRecord(event)" class="p-4 overflow-y-auto space-y-3 text-sm">
+        <div id="recRevisionBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs p-3 rounded-xl"></div>
+        <div id="recLockedBanner" class="hidden bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs p-3 rounded-xl"></div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Observations & Lab Readings *</label>
+          <textarea id="recObs" rows="3" required placeholder="e.g., Purple rod-shaped bacilli observed under 100x oil immersion..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-slate-400">Calculations (optional)</label>
+            <button type="button" id="pasteCalcBtn" onclick="pasteLastCalc()" class="hidden text-[11px] text-sky-400 font-bold underline">Paste Last Calculation</button>
+          </div>
+          <textarea id="recCalc" rows="2" placeholder="Paste bench calculator output or write manual steps..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Final Result / Conclusion *</label>
+          <textarea id="recResult" rows="2" required placeholder="e.g., The unknown bacterial sample is Gram-positive." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <!-- Auto-Compressed Photo Upload -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+          <label class="text-xs font-semibold text-slate-300 block">Lab Photo (Microscope / Plate / Tube) — Auto-Compressed</label>
+          <input id="recPhotoInput" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-500/20 file:text-sky-300" />
+          <div id="recPhotoStatus" class="text-[11px] text-slate-400"></div>
+          <div id="recPhotoWrap" class="hidden space-y-2">
+            <img id="recPhotoPreview" class="w-full max-h-48 object-contain rounded-lg border border-slate-800 bg-black" />
+            <button type="button" id="recRemovePhotoBtn" onclick="clearRecordPhoto()" class="text-[11px] text-red-400 font-bold">Remove Photo</button>
+          </div>
+        </div>
+
+        <button id="recSubmitBtn" type="submit" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+          Submit Record to Professor
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PRINTABLE A4 RECORD SHEET MODAL ==================== -->
+  <div id="printModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div id="printModalBox" class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div id="printControls" class="p-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-900">
+        <div class="text-xs font-bold text-slate-300">A4 Practical Record Preview</div>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">
+            🖨️ Print / Save PDF
+          </button>
+          <button onclick="closePrintModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">
+            Close
+          </button>
+        </div>
+      </div>
+      <div id="printScrollArea" class="p-3 sm:p-5 overflow-y-auto bg-slate-800">
+        <div id="printSheet" class="bg-white text-black p-6 sm:p-8 rounded-lg shadow-xl text-xs leading-relaxed space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://brtcwkdvtgxkeeheveca.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_bXZMDRMoe_01KS24xwhdqw_Kqb8tieX';
@@ -298,8 +480,16 @@
     let currentProf = null;
     let currentStud = null;
     let verifiedBatchId = null;
+
     let protocolCache = {};
     let studSessionsCache = [];
+    let studRecordsBySession = {};
+    let profRecordsCache = [];
+    let profRecordsById = {};
+
+    let activeRecordSession = null;
+    let activeCompressedPhoto = null;
+    let lastCalcText = '';
 
     function esc(str) {
       return String(str || '')
@@ -322,6 +512,19 @@
       box.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!isError) setTimeout(() => box.classList.add('hidden'), 4500);
+    }
+
+    function statusBadge(status, marks) {
+      if (status === 'Approved') {
+        return `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold px-2 py-0.5 rounded-full">✓ Approved${marks ? ' • ' + esc(marks) : ''}</span>`;
+      }
+      if (status === 'Needs Revision') {
+        return `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold px-2 py-0.5 rounded-full">↻ Needs Revision</span>`;
+      }
+      if (status === 'Submitted') {
+        return `<span class="bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[11px] font-bold px-2 py-0.5 rounded-full">⏳ Submitted</span>`;
+      }
+      return `<span class="bg-slate-800 text-slate-400 text-[11px] font-bold px-2 py-0.5 rounded-full">Not Submitted</span>`;
     }
 
     // ---------- TAB SWITCHERS ----------
@@ -347,22 +550,33 @@
     }
 
     function setProfTab(tab) {
-      ['batches', 'protocols', 'schedule'].forEach(t => {
+      ['batches', 'protocols', 'schedule', 'records'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('profTab' + cap).classList.toggle('hidden', t !== tab);
         document.getElementById('pTab' + cap).className = t === tab
-          ? 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
-          : 'py-2 rounded-lg text-xs font-bold text-slate-400';
+          ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950'
+          : 'py-2 rounded-lg text-[11px] font-bold text-slate-400';
       });
+      if (tab === 'records') loadProfRecords();
     }
 
     function setStudTab(tab) {
-      ['practicals', 'batch'].forEach(t => {
+      ['practicals', 'calculators', 'batch'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('studTab' + cap).classList.toggle('hidden', t !== tab);
         document.getElementById('sTab' + cap).className = t === tab
           ? 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950'
           : 'py-2 rounded-lg text-xs font-bold text-slate-400';
+      });
+    }
+
+    function setCalc(key) {
+      const map = { molarity: 'Molarity', dilution: 'Dilution', cfu: 'Cfu', od: 'Od' };
+      Object.keys(map).forEach(k => {
+        document.getElementById('calc' + map[k]).classList.toggle('hidden', k !== key);
+        document.getElementById('cBtn' + map[k]).className = k === key
+          ? 'py-2 rounded-xl border border-sky-500 bg-sky-500/15 text-sky-300 text-xs font-bold'
+          : 'py-2 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold';
       });
     }
 
@@ -594,11 +808,9 @@
 
       list.innerHTML = data.map(p => `
         <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-bold text-sm text-slate-100">${esc(p.title)}</div>
-              <div class="text-xs text-slate-400 line-clamp-2 mt-0.5">${esc(p.aim)}</div>
-            </div>
+          <div>
+            <div class="font-bold text-sm text-slate-100">${esc(p.title)}</div>
+            <div class="text-xs text-slate-400 line-clamp-2 mt-0.5">${esc(p.aim)}</div>
           </div>
           <div class="flex gap-2 pt-1">
             <button onclick="openProtocolModal('${p.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold py-1.5 rounded-lg">Read Manual</button>
@@ -679,18 +891,117 @@
       loadProfSessions();
     }
 
-    // ---------- STUDENT: PRACTICALS FEED ----------
-    async function loadStudSessions(batchId) {
+    // ---------- PROFESSOR: STUDENT RECORDS & GRADING ----------
+    async function loadProfRecords() {
       const { data, error } = await db
+        .from('lab_records')
+        .select('*, students(full_name, roll_no), batches(batch_code, class_name, year_sem, college_name, academic_session), lab_sessions(session_date, core_lab, protocols(*))')
+        .eq('professor_id', currentProf.id)
+        .order('updated_at', { ascending: false });
+
+      if (error) return showAlert('Error loading records: ' + error.message, true);
+      profRecordsCache = data || [];
+      profRecordsById = {};
+      profRecordsCache.forEach(r => { profRecordsById[r.id] = r; });
+
+      const pendingCount = profRecordsCache.filter(r => r.status === 'Submitted').length;
+      const badge = document.getElementById('pendingBadge');
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      renderProfRecords();
+    }
+
+    function renderProfRecords() {
+      const filter = document.getElementById('profRecordFilter').value;
+      const items = filter === 'ALL' ? profRecordsCache : profRecordsCache.filter(r => r.status === filter);
+      const list = document.getElementById('profRecordList');
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 text-center text-xs text-slate-500">No student records in this category yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(r => {
+        const proto = r.lab_sessions?.protocols;
+        const safePhoto = r.photo_data && r.photo_data.startsWith('data:image/')
+          ? `<img src="${r.photo_data}" class="w-full max-h-48 object-contain rounded-xl border border-slate-800 bg-black" />`
+          : '';
+        return `
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm text-slate-100">${esc(r.students?.full_name)} <span class="text-xs font-normal text-slate-400">(Roll: ${esc(r.students?.roll_no)})</span></div>
+                <div class="text-xs text-emerald-400 font-semibold mt-0.5">${esc(proto?.title || 'Practical')}</div>
+                <div class="text-[11px] text-slate-500">${esc(r.batches?.batch_code)} • ${formatDate(r.lab_sessions?.session_date)}</div>
+              </div>
+              ${statusBadge(r.status, r.marks)}
+            </div>
+
+            <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-2 text-xs">
+              <div><span class="text-slate-400 font-bold">Observations:</span> <span class="text-slate-200 whitespace-pre-line">${esc(r.observations)}</span></div>
+              ${r.calculations ? `<div><span class="text-slate-400 font-bold">Calculations:</span> <span class="text-slate-200 whitespace-pre-line">${esc(r.calculations)}</span></div>` : ''}
+              <div><span class="text-slate-400 font-bold">Result:</span> <span class="text-slate-200 whitespace-pre-line">${esc(r.result)}</span></div>
+              ${safePhoto}
+            </div>
+
+            <!-- Inline Grading Form -->
+            <div class="grid grid-cols-3 gap-2">
+              <input id="marks_${r.id}" value="${esc(r.marks || '')}" placeholder="Marks (e.g. 8/8)" class="col-span-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+              <input id="rem_${r.id}" value="${esc(r.prof_remarks || '')}" placeholder="Remarks / Viva note..." class="col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="gradeRecord('${r.id}', 'Approved')" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2 rounded-xl text-xs">
+                ✓ Approve & Sign
+              </button>
+              <button onclick="gradeRecord('${r.id}', 'Needs Revision')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold px-3 py-2 rounded-xl text-xs">
+                Revise
+              </button>
+              <button onclick="openPrintForProf('${r.id}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-3 py-2 rounded-xl text-xs">
+                A4 🖨️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function gradeRecord(recordId, newStatus) {
+      const marks = document.getElementById('marks_' + recordId).value.trim();
+      const prof_remarks = document.getElementById('rem_' + recordId).value.trim();
+
+      const { error } = await db.from('lab_records').update({
+        status: newStatus,
+        marks,
+        prof_remarks,
+        updated_at: new Date().toISOString()
+      }).eq('id', recordId);
+
+      if (error) return showAlert('Grading error: ' + error.message, true);
+      showAlert(newStatus === 'Approved' ? 'Record approved & signed!' : 'Sent back for revision.');
+      loadProfRecords();
+    }
+
+    // ---------- STUDENT: PRACTICALS & RECORDS ----------
+    async function loadStudSessions(batchId) {
+      const { data: sessions, error } = await db
         .from('lab_sessions')
-        .select('*, protocols(*), professors(full_name)')
+        .select('*, protocols(*), professors(full_name, college_name, university)')
         .eq('batch_id', batchId)
         .order('session_date', { ascending: true });
 
       if (error) return showAlert('Error loading practicals: ' + error.message, true);
-      studSessionsCache = data || [];
+      studSessionsCache = sessions || [];
 
-      // Populate Lab Filter dropdown
+      const { data: recs } = await db.from('lab_records').select('*').eq('student_id', currentStud.id);
+      studRecordsBySession = {};
+      (recs || []).forEach(r => { studRecordsBySession[r.session_id] = r; });
+
       const labs = [...new Set(studSessionsCache.map(s => s.core_lab))];
       const filterEl = document.getElementById('studLabFilter');
       filterEl.innerHTML = `<option value="ALL">All Labs (${studSessionsCache.length})</option>` +
@@ -727,23 +1038,342 @@
         return;
       }
 
-      list.innerHTML = filtered.map(s => `
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="bg-sky-500/15 text-sky-400 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${esc(s.core_lab)}</span>
-            <span class="text-xs font-semibold text-emerald-400">📅 ${formatDate(s.session_date)}</span>
+      list.innerHTML = filtered.map(s => {
+        const rec = studRecordsBySession[s.id];
+        return `
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="bg-sky-500/15 text-sky-400 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${esc(s.core_lab)}</span>
+              ${statusBadge(rec?.status, rec?.marks)}
+            </div>
+            <div>
+              <h4 class="font-bold text-base text-slate-100">${esc(s.protocols?.title || 'Lab Practical')}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">📅 ${formatDate(s.session_date)} • ${esc(s.professors?.full_name || 'Professor')}</p>
+            </div>
+            <p class="text-xs text-slate-300 line-clamp-2">${esc(s.protocols?.aim || '')}</p>
+            ${s.notes ? `<div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">📌 ${esc(s.notes)}</div>` : ''}
+            ${rec?.prof_remarks ? `<div class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-xl">💬 Prof Remark: ${esc(rec.prof_remarks)}</div>` : ''}
+
+            <div class="grid ${rec ? 'grid-cols-3' : 'grid-cols-2'} gap-2 pt-1">
+              <button onclick="openProtocolModal('${s.protocol_id}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2 rounded-xl text-xs">
+                Manual
+              </button>
+              <button onclick="openRecordModal('${s.id}')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2 rounded-xl text-xs">
+                ${rec ? (rec.status === 'Approved' ? 'View Record' : 'Edit Record') : '+ Write Record'}
+              </button>
+              ${rec ? `<button onclick="openPrintForStud('${s.id}')" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-bold py-2 rounded-xl text-xs">A4 Sheet 🖨️</button>` : ''}
+            </div>
           </div>
-          <div>
-            <h4 class="font-bold text-base text-slate-100">${esc(s.protocols?.title || 'Lab Practical')}</h4>
-            <p class="text-xs text-slate-400 mt-0.5">By ${esc(s.professors?.full_name || 'Professor')}</p>
-          </div>
-          <p class="text-xs text-slate-300 line-clamp-2">${esc(s.protocols?.aim || '')}</p>
-          ${s.notes ? `<div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">📌 ${esc(s.notes)}</div>` : ''}
-          <button onclick="openProtocolModal('${s.protocol_id}')" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2 rounded-xl text-xs">
-            Open Full Lab Manual →
-          </button>
+        `;
+      }).join('');
+    }
+
+    // ---------- RECORD SUBMISSION & CLIENT-SIDE PHOTO COMPRESSION ----------
+    function openRecordModal(sessionId) {
+      const s = studSessionsCache.find(x => x.id === sessionId);
+      if (!s) return;
+      activeRecordSession = s;
+      const rec = studRecordsBySession[sessionId];
+
+      document.getElementById('recModalTitle').textContent = s.protocols?.title || 'Lab Record';
+      document.getElementById('recObs').value = rec?.observations || '';
+      document.getElementById('recCalc').value = rec?.calculations || '';
+      document.getElementById('recResult').value = rec?.result || '';
+      document.getElementById('recPhotoInput').value = '';
+      document.getElementById('recPhotoStatus').textContent = '';
+
+      activeCompressedPhoto = rec?.photo_data || null;
+      if (activeCompressedPhoto && activeCompressedPhoto.startsWith('data:image/')) {
+        document.getElementById('recPhotoPreview').src = activeCompressedPhoto;
+        document.getElementById('recPhotoWrap').classList.remove('hidden');
+      } else {
+        document.getElementById('recPhotoWrap').classList.add('hidden');
+      }
+
+      document.getElementById('pasteCalcBtn').classList.toggle('hidden', !lastCalcText);
+
+      const isLocked = rec?.status === 'Approved';
+      ['recObs', 'recCalc', 'recResult', 'recPhotoInput'].forEach(id => {
+        document.getElementById(id).disabled = isLocked;
+      });
+      document.getElementById('recSubmitBtn').classList.toggle('hidden', isLocked);
+      document.getElementById('recRemovePhotoBtn').classList.toggle('hidden', isLocked);
+
+      const revBanner = document.getElementById('recRevisionBanner');
+      if (rec?.status === 'Needs Revision') {
+        revBanner.textContent = `Professor requested revision${rec.prof_remarks ? ': ' + rec.prof_remarks : '.'}`;
+        revBanner.classList.remove('hidden');
+      } else {
+        revBanner.classList.add('hidden');
+      }
+
+      const lockBanner = document.getElementById('recLockedBanner');
+      if (isLocked) {
+        lockBanner.textContent = `✓ Signed & Approved by ${s.professors?.full_name || 'Professor'}${rec.marks ? ' • Marks: ' + rec.marks : ''}. Use "A4 Sheet" to print or save as PDF.`;
+        lockBanner.classList.remove('hidden');
+      } else {
+        lockBanner.classList.add('hidden');
+      }
+
+      document.getElementById('recordModal').classList.remove('hidden');
+    }
+
+    function closeRecordModal() {
+      document.getElementById('recordModal').classList.add('hidden');
+    }
+
+    function pasteLastCalc() {
+      if (!lastCalcText) return;
+      const box = document.getElementById('recCalc');
+      box.value = box.value ? box.value + '\n' + lastCalcText : lastCalcText;
+      showAlert('Calculation pasted into record!');
+    }
+
+    function clearRecordPhoto() {
+      activeCompressedPhoto = null;
+      document.getElementById('recPhotoInput').value = '';
+      document.getElementById('recPhotoWrap').classList.add('hidden');
+      document.getElementById('recPhotoStatus').textContent = 'Photo removed.';
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('recPhotoStatus');
+      statusEl.textContent = 'Compressing photo on device...';
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 720;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+          if (dataUrl.length > 140000) dataUrl = canvas.toDataURL('image/jpeg', 0.45);
+
+          activeCompressedPhoto = dataUrl;
+          const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+          statusEl.textContent = `✓ Compressed to ~${kb} KB (${w}×${h}px)`;
+          document.getElementById('recPhotoPreview').src = dataUrl;
+          document.getElementById('recPhotoWrap').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveStudentRecord(e) {
+      e.preventDefault();
+      if (!activeRecordSession) return;
+
+      const payload = {
+        session_id: activeRecordSession.id,
+        student_id: currentStud.id,
+        batch_id: currentStud.batch_id,
+        professor_id: activeRecordSession.professor_id,
+        observations: document.getElementById('recObs').value.trim(),
+        calculations: document.getElementById('recCalc').value.trim(),
+        result: document.getElementById('recResult').value.trim(),
+        photo_data: activeCompressedPhoto,
+        status: 'Submitted',
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await db.from('lab_records').upsert(payload, { onConflict: 'session_id,student_id' });
+      if (error) return showAlert('Save error: ' + error.message, true);
+
+      closeRecordModal();
+      showAlert('Practical record submitted to your professor!');
+      loadStudSessions(currentStud.batch_id);
+    }
+
+    // ---------- BIOTECH BENCH CALCULATORS ----------
+    function renderCalcResult(elId, headline, summaryText) {
+      lastCalcText = summaryText;
+      const box = document.getElementById(elId);
+      box.innerHTML = `
+        <div class="text-emerald-400 font-bold text-sm">${esc(headline)}</div>
+        <div class="text-slate-300 whitespace-pre-line font-mono text-[11px]">${esc(summaryText)}</div>
+        <button type="button" onclick="copyLastCalc()" class="w-full bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold py-1.5 rounded-lg text-xs">
+          📋 Copy & Save for Record Book
+        </button>
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function copyLastCalc() {
+      if (!lastCalcText) return;
+      navigator.clipboard?.writeText(lastCalcText);
+      showAlert('Copied! You can also tap "Paste Last Calculation" inside any Record Book.');
+    }
+
+    function runMolarity() {
+      const M = parseFloat(document.getElementById('mMolarity').value);
+      const MW = parseFloat(document.getElementById('mMw').value);
+      const Vml = parseFloat(document.getElementById('mVol').value);
+      if (!(M > 0 && MW > 0 && Vml > 0)) return showAlert('Enter positive values for Molarity, MW, and Volume.', true);
+      const massG = M * MW * (Vml / 1000);
+      const massMg = massG * 1000;
+      const txt = `Molarity Prep: Mass = ${M} M × ${MW} g/mol × (${Vml}/1000) L = ${massG.toFixed(4)} g (${massMg.toFixed(2)} mg)`;
+      renderCalcResult('resMolarity', `Weigh ${massG.toFixed(4)} g (${massMg.toFixed(1)} mg)`, txt);
+    }
+
+    function runDilution() {
+      const C1 = parseFloat(document.getElementById('dC1').value);
+      const C2 = parseFloat(document.getElementById('dC2').value);
+      const V2 = parseFloat(document.getElementById('dV2').value);
+      if (!(C1 > 0 && C2 > 0 && V2 > 0)) return showAlert('Enter positive values for C₁, C₂, and V₂.', true);
+      if (C2 > C1) return showAlert('Desired concentration (C₂) cannot be higher than stock (C₁).', true);
+      const V1 = (C2 * V2) / C1;
+      const solvent = V2 - V1;
+      const txt = `Dilution (C₁V₁=C₂V₂): V₁ = (${C2} × ${V2}) / ${C1} = ${V1.toFixed(3)} mL stock + ${solvent.toFixed(3)} mL solvent (Total ${V2} mL)`;
+      renderCalcResult('resDilution', `Take ${V1.toFixed(3)} mL stock + ${solvent.toFixed(3)} mL diluent`, txt);
+    }
+
+    function runCfu() {
+      const col = parseFloat(document.getElementById('cfuCount').value);
+      const exp = parseFloat(document.getElementById('cfuExp').value);
+      const vol = parseFloat(document.getElementById('cfuVol').value);
+      if (!(col >= 0 && !isNaN(exp) && vol > 0)) return showAlert('Enter valid colony count, dilution exponent, and volume.', true);
+      const df = Math.pow(10, -Math.abs(exp));
+      const cfu = col / (df * vol);
+      const sci = cfu.toExponential(2);
+      const txt = `CFU/mL = ${col} / (10^-${Math.abs(exp)} × ${vol} mL) = ${sci} CFU/mL`;
+      renderCalcResult('resCfu', `${sci} CFU/mL`, txt);
+    }
+
+    function runOd() {
+      const A = parseFloat(document.getElementById('odA').value);
+      const eps = parseFloat(document.getElementById('odEps').value);
+      const l = parseFloat(document.getElementById('odL').value);
+      if (!(A >= 0 && eps > 0 && l > 0)) return showAlert('Enter valid Absorbance, ε, and Path length.', true);
+      const cM = A / (eps * l);
+      const cMm = cM * 1e3;
+      const cUm = cM * 1e6;
+      const txt = `Beer-Lambert (c = A / ε·l): c = ${A} / (${eps} × ${l}) = ${cM.toExponential(3)} M (${cMm.toFixed(4)} mM / ${cUm.toFixed(2)} µM)`;
+      renderCalcResult('resOd', `${cUm.toFixed(2)} µM (${cM.toExponential(3)} M)`, txt);
+    }
+
+    // ---------- PRINTABLE A4 RECORD SHEET ----------
+    function openPrintForStud(sessionId) {
+      const s = studSessionsCache.find(x => x.id === sessionId);
+      const rec = studRecordsBySession[sessionId];
+      if (!s || !rec) return;
+
+      renderA4Sheet({
+        college: currentStud.batches?.college_name || s.professors?.college_name || 'Department of Biotechnology',
+        university: s.professors?.university || '',
+        coreLab: s.core_lab,
+        studentName: currentStud.full_name,
+        rollNo: currentStud.roll_no,
+        batchCode: currentStud.batches?.batch_code,
+        classInfo: `${currentStud.batches?.class_name || ''} (${currentStud.batches?.year_sem || ''})`,
+        sessionYear: currentStud.batches?.academic_session || '',
+        date: formatDate(s.session_date),
+        profName: s.professors?.full_name || 'Lab Professor',
+        protocol: s.protocols || {},
+        record: rec
+      });
+    }
+
+    function openPrintForProf(recordId) {
+      const r = profRecordsById[recordId];
+      if (!r) return;
+
+      renderA4Sheet({
+        college: currentProf.college_name || r.batches?.college_name || 'Department of Biotechnology',
+        university: currentProf.university || '',
+        coreLab: r.lab_sessions?.core_lab || currentProf.core_lab,
+        studentName: r.students?.full_name || '',
+        rollNo: r.students?.roll_no || '',
+        batchCode: r.batches?.batch_code || '',
+        classInfo: `${r.batches?.class_name || ''} (${r.batches?.year_sem || ''})`,
+        sessionYear: r.batches?.academic_session || '',
+        date: formatDate(r.lab_sessions?.session_date),
+        profName: currentProf.full_name,
+        protocol: r.lab_sessions?.protocols || {},
+        record: r
+      });
+    }
+
+    function renderA4Sheet(d) {
+      const p = d.protocol;
+      const r = d.record;
+      const block = (title, body) => body ? `
+        <div class="avoid-break space-y-1">
+          <div class="font-bold uppercase text-[11px] tracking-wide border-b border-gray-300 pb-0.5">${title}</div>
+          <div class="whitespace-pre-line text-gray-900">${esc(body)}</div>
         </div>
-      `).join('');
+      ` : '';
+
+      const photoHtml = r.photo_data && r.photo_data.startsWith('data:image/')
+        ? `<div class="avoid-break space-y-1">
+             <div class="font-bold uppercase text-[11px] tracking-wide border-b border-gray-300 pb-0.5">Lab Observation Photograph</div>
+             <img src="${r.photo_data}" class="max-h-60 object-contain border border-gray-300 p-1 mx-auto" />
+           </div>`
+        : '';
+
+      document.getElementById('printSheet').innerHTML = `
+        <div class="border-b-2 border-black pb-3 text-center">
+          <div class="text-base font-extrabold uppercase tracking-wide">${esc(d.college)}</div>
+          ${d.university ? `<div class="text-[11px] text-gray-700">${esc(d.university)}</div>` : ''}
+          <div class="text-xs font-bold mt-1 uppercase">${esc(d.coreLab)} Laboratory — Practical Record Sheet</div>
+        </div>
+
+        <table class="w-full border-collapse border border-gray-400 text-[11px]">
+          <tr>
+            <td class="border border-gray-400 px-2 py-1"><strong>Student Name:</strong> ${esc(d.studentName)}</td>
+            <td class="border border-gray-400 px-2 py-1"><strong>Roll No:</strong> ${esc(d.rollNo)}</td>
+          </tr>
+          <tr>
+            <td class="border border-gray-400 px-2 py-1"><strong>Class / Batch:</strong> ${esc(d.classInfo)} [${esc(d.batchCode)}]</td>
+            <td class="border border-gray-400 px-2 py-1"><strong>Date:</strong> ${esc(d.date)}</td>
+          </tr>
+        </table>
+
+        <div class="bg-gray-100 border border-gray-300 px-3 py-2 font-bold text-sm">
+          Experiment: ${esc(p.title || 'Laboratory Practical')}
+        </div>
+
+        ${block('1. Aim', p.aim)}
+        ${block('2. Principle / Theory', p.principle)}
+        ${block('3. Apparatus & Reagents Required', p.requirements)}
+        ${block('4. Procedure', p.procedure_steps)}
+        ${block('5. Observations', r.observations)}
+        ${block('6. Calculations', r.calculations)}
+        ${photoHtml}
+        ${block('7. Result', r.result)}
+        ${block('8. Precautions', p.precautions)}
+
+        <div class="avoid-break pt-6 mt-6 border-t-2 border-gray-800 flex items-end justify-between gap-4">
+          <div class="space-y-1 text-[11px]">
+            <div><strong>Status:</strong> ${esc(r.status || 'Submitted')}</div>
+            <div><strong>Marks Awarded:</strong> ${esc(r.marks || '________')}</div>
+            ${r.prof_remarks ? `<div><strong>Remarks:</strong> ${esc(r.prof_remarks)}</div>` : ''}
+          </div>
+          <div class="text-right space-y-1 text-[11px]">
+            ${r.status === 'Approved' ? `<div class="inline-block border-2 border-emerald-700 text-emerald-800 font-bold px-2 py-0.5 text-[10px] uppercase">Digitally Verified • BioDox</div>` : '<div class="h-6"></div>'}
+            <div class="border-t border-black pt-1 font-bold">${esc(d.profName)}</div>
+            <div class="text-[10px] text-gray-600">Lab In-Charge (${esc(d.coreLab)})</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.add('hidden');
     }
 
     // ---------- PROTOCOL READER MODAL ----------
@@ -803,6 +1433,7 @@
         loadProfBatches();
         loadProfProtocols();
         loadProfSessions();
+        loadProfRecords();
         return;
       }
 
