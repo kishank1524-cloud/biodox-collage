@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioDox College</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Top Navbar -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+    <div class="flex items-center gap-2">
+      <span class="bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded text-sm">BD</span>
+      <h1 class="font-bold text-lg tracking-tight">BioDox <span class="text-emerald-400 text-sm font-medium">College</span></h1>
+    </div>
+    <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-slate-800 hover:bg-red-500/20 hover:text-red-400 px-3 py-1.5 rounded-lg border border-slate-700">
+      Logout
+    </button>
+  </header>
+
+  <main class="max-w-md mx-auto p-4 pb-16">
+    <!-- Status Banner -->
+    <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+    <!-- ==================== AUTH VIEW ==================== -->
+    <section id="authView" class="space-y-4">
+      <!-- Mode Toggle: Login vs Register -->
+      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <button id="tabLogin" onclick="setAuthMode('login')" class="py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-slate-950">Login</button>
+        <button id="tabSignup" onclick="setAuthMode('signup')" class="py-2 rounded-lg text-sm font-semibold text-slate-400">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+        <h2 class="font-bold text-base">Welcome Back</h2>
+        <input id="loginEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <input id="loginPass" type="password" required placeholder="Password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+          Sign In
+        </button>
+      </form>
+
+      <!-- Signup Form -->
+      <div id="signupBox" class="hidden space-y-4">
+        <!-- Role Selector -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="roleProfBtn" onclick="setSignupRole('professor')" class="py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold">
+            Professor
+          </button>
+          <button type="button" id="roleStudBtn" onclick="setSignupRole('student')" class="py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold">
+            Student
+          </button>
+        </div>
+
+        <!-- Professor Registration -->
+        <form id="profSignupForm" onsubmit="handleProfSignup(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+          <h2 class="font-bold text-base text-emerald-400">Professor Registration</h2>
+          <input id="pName" required placeholder="Full Name (e.g., Dr. A. Sharma)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="pEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="pPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="pCollege" required placeholder="College Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="pUni" placeholder="University (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <select id="pLab" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm">
+            <option value="">Select Your Core Lab...</option>
+            <option>Microbiology</option>
+            <option>Biochemistry</option>
+            <option>Cytology</option>
+            <option>Immunology</option>
+            <option>Molecular Biology</option>
+            <option>Culture Labs</option>
+          </select>
+          <input id="pEquip" placeholder="Key Lab Equipment (e.g., Autoclave, Spectrophotometer)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Create Professor Account
+          </button>
+        </form>
+
+        <!-- Student Registration -->
+        <form id="studSignupForm" onsubmit="handleStudSignup(event)" class="hidden bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
+          <h2 class="font-bold text-base text-sky-400">Student Registration</h2>
+          <div class="flex gap-2">
+            <input id="sBatchCode" required placeholder="Enter Batch Code (e.g., BT-26-A1B2)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm uppercase" />
+            <button type="button" onclick="verifyBatchCode()" class="bg-sky-500 text-slate-950 font-bold px-3 rounded-xl text-xs">Verify</button>
+          </div>
+          <div id="batchPreview" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs space-y-1"></div>
+
+          <input id="sName" required placeholder="Full Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="sRoll" required placeholder="College Roll Number" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="sEmail" type="email" required placeholder="Email address" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <input id="sPass" type="password" minlength="6" required placeholder="Password (min 6 chars)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+          <button type="submit" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Enroll & Create Account
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PROFESSOR DASHBOARD ==================== -->
+    <section id="profDash" class="hidden space-y-4">
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+        <span id="profLabBadge" class="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2"></span>
+        <h2 id="profWelcome" class="font-bold text-lg"></h2>
+        <p id="profCollegeTxt" class="text-xs text-slate-400"></p>
+      </div>
+
+      <!-- Create Batch -->
+      <form onsubmit="createBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+        <h3 class="font-bold text-sm text-emerald-400">+ Create New Lab Batch</h3>
+        <input id="bClass" required placeholder="Class / Program (e.g., BSc Biotechnology)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="bSession" required placeholder="Session (2025-26)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <input id="bYear" required placeholder="Year/Sem (2nd Yr)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-xl text-sm">
+          Generate Batch Number
+        </button>
+      </form>
+
+      <!-- Join Existing Batch -->
+      <form onsubmit="joinExistingBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
+        <h3 class="font-bold text-sm text-slate-300">Link Your Lab to an Existing Batch</h3>
+        <div class="flex gap-2">
+          <input id="joinCode" required placeholder="Paste Batch Code" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase" />
+          <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-4 rounded-xl text-xs font-bold">Join</button>
+        </div>
+      </form>
+
+      <!-- Professor's Batches List -->
+      <div class="space-y-2">
+        <h3 class="font-bold text-sm text-slate-400 px-1">Your Active Batches</h3>
+        <div id="profBatchList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDENT DASHBOARD ==================== -->
+    <section id="studDash" class="hidden space-y-4">
+      <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
+        <span class="inline-block bg-sky-500/20 text-sky-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2">Student Portal</span>
+        <h2 id="studWelcome" class="font-bold text-lg"></h2>
+        <p id="studMeta" class="text-xs text-slate-400"></p>
+      </div>
+
+      <div id="studBatchCard" class="bg-slate-900 p-4 rounded-2xl border border-sky-500/30 space-y-1"></div>
+
+      <div class="space-y-2">
+        <h3 class="font-bold text-sm text-slate-400 px-1">Your Enrolled Lab Professors</h3>
+        <div id="studProfList" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ========================================================
+    // PASTE YOUR 2 SUPABASE KEYS BELOW
+    // ========================================================
+    const SUPABASE_URL = 'https://brtcwkdvtgxkeeheveca.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_bXZMDRMoe_01KS24xwhdqw_Kqb8tieX';
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentProf = null;
+    let verifiedBatchId = null;
+
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = `mb-4 p-3 rounded-xl text-sm font-medium ${isError ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 5000);
+    }
+
+    function setAuthMode(mode) {
+      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('signupBox').classList.toggle('hidden', mode !== 'signup');
+      document.getElementById('tabLogin').className = mode === 'login' ? 'py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-slate-950' : 'py-2 rounded-lg text-sm font-semibold text-slate-400';
+      document.getElementById('tabSignup').className = mode === 'signup' ? 'py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-slate-950' : 'py-2 rounded-lg text-sm font-semibold text-slate-400';
+    }
+
+    function setSignupRole(role) {
+      document.getElementById('profSignupForm').classList.toggle('hidden', role !== 'professor');
+      document.getElementById('studSignupForm').classList.toggle('hidden', role !== 'student');
+      document.getElementById('roleProfBtn').className = role === 'professor' ? 'py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold' : 'py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold';
+      document.getElementById('roleStudBtn').className = role === 'student' ? 'py-2.5 rounded-xl border border-sky-500 bg-sky-500/10 text-sky-400 text-sm font-bold' : 'py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold';
+    }
+
+    // ---------- AUTH HANDLERS ----------
+    async function handleProfSignup(e) {
+      e.preventDefault();
+      const email = document.getElementById('pEmail').value.trim();
+      const password = document.getElementById('pPass').value;
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) return showAlert(error.message, true);
+
+      const { error: dbErr } = await db.from('professors').insert({
+        id: data.user.id,
+        full_name: document.getElementById('pName').value.trim(),
+        email,
+        college_name: document.getElementById('pCollege').value.trim(),
+        university: document.getElementById('pUni').value.trim(),
+        core_lab: document.getElementById('pLab').value,
+        equipment: document.getElementById('pEquip').value.trim()
+      });
+      if (dbErr) return showAlert(dbErr.message, true);
+      showAlert('Professor account created!');
+      checkSession();
+    }
+
+    async function verifyBatchCode() {
+      const code = document.getElementById('sBatchCode').value.trim().toUpperCase();
+      const preview = document.getElementById('batchPreview');
+      if (!code) return;
+
+      const { data: batch, error } = await db.from('batches').select('*').eq('batch_code', code).single();
+      if (error || !batch) {
+        verifiedBatchId = null;
+        preview.classList.add('hidden');
+        return showAlert('Batch code not found. Check with your professor.', true);
+      }
+
+      const { data: links } = await db.from('batch_professors').select('core_lab, professors(full_name)').eq('batch_id', batch.id);
+      verifiedBatchId = batch.id;
+      const labs = (links || []).map(l => `${l.core_lab} (${l.professors?.full_name || 'Prof'})`).join(', ');
+      preview.innerHTML = `
+        <div class="text-sky-400 font-bold">✓ Verified: ${batch.class_name} (${batch.year_sem})</div>
+        <div class="text-slate-300">${batch.college_name} • Session ${batch.academic_session}</div>
+        <div class="text-slate-400">Linked Labs: ${labs || 'None yet'}</div>
+      `;
+      preview.classList.remove('hidden');
+    }
+
+    async function handleStudSignup(e) {
+      e.preventDefault();
+      if (!verifiedBatchId) await verifyBatchCode();
+      if (!verifiedBatchId) return;
+
+      const email = document.getElementById('sEmail').value.trim();
+      const password = document.getElementById('sPass').value;
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) return showAlert(error.message, true);
+
+      const { error: dbErr } = await db.from('students').insert({
+        id: data.user.id,
+        full_name: document.getElementById('sName').value.trim(),
+        email,
+        roll_no: document.getElementById('sRoll').value.trim(),
+        batch_id: verifiedBatchId
+      });
+      if (dbErr) return showAlert(dbErr.message, true);
+      showAlert('Enrolled successfully!');
+      checkSession();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const { error } = await db.auth.signInWithPassword({
+        email: document.getElementById('loginEmail').value.trim(),
+        password: document.getElementById('loginPass').value
+      });
+      if (error) return showAlert(error.message, true);
+      checkSession();
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      location.reload();
+    }
+
+    // ---------- PROFESSOR ACTIONS ----------
+    async function createBatch(e) {
+      e.preventDefault();
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const batch_code = `BT-26-${rand}`;
+
+      const { data: batch, error } = await db.from('batches').insert({
+        batch_code,
+        college_name: currentProf.college_name,
+        class_name: document.getElementById('bClass').value.trim(),
+        academic_session: document.getElementById('bSession').value.trim(),
+        year_sem: document.getElementById('bYear').value.trim(),
+        created_by: currentProf.id
+      }).select().single();
+
+      if (error) return showAlert(error.message, true);
+
+      await db.from('batch_professors').insert({
+        batch_id: batch.id,
+        professor_id: currentProf.id,
+        core_lab: currentProf.core_lab
+      });
+
+      e.target.reset();
+      showAlert(`Batch created! Code: ${batch_code}`);
+      loadProfBatches();
+    }
+
+    async function joinExistingBatch(e) {
+      e.preventDefault();
+      const code = document.getElementById('joinCode').value.trim().toUpperCase();
+      const { data: batch } = await db.from('batches').select('id').eq('batch_code', code).single();
+      if (!batch) return showAlert('Batch code not found.', true);
+
+      const { error } = await db.from('batch_professors').insert({
+        batch_id: batch.id,
+        professor_id: currentProf.id,
+        core_lab: currentProf.core_lab
+      });
+      if (error) return showAlert('Already linked or error: ' + error.message, true);
+
+      e.target.reset();
+      showAlert(`Linked your ${currentProf.core_lab} lab to ${code}!`);
+      loadProfBatches();
+    }
+
+    async function loadProfBatches() {
+      const { data } = await db.from('batch_professors').select('batches(*)').eq('professor_id', currentProf.id);
+      const list = document.getElementById('profBatchList');
+      if (!data || data.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 p-3 bg-slate-900 rounded-xl">No batches yet. Create one above!</p>`;
+        return;
+      }
+      list.innerHTML = data.map(row => {
+        const b = row.batches;
+        return `
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm">${b.class_name} <span class="text-slate-400 font-normal">(${b.year_sem})</span></div>
+              <div class="text-xs text-slate-400">Session ${b.academic_session}</div>
+            </div>
+            <button onclick="navigator.clipboard.writeText('${b.batch_code}'); showAlert('Copied ${b.batch_code}!')" class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-mono font-bold">
+              ${b.batch_code} 📋
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- ROUTING / SESSION CHECK ----------
+    async function checkSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) return;
+
+      const uid = session.user.id;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      const { data: prof } = await db.from('professors').select('*').eq('id', uid).single();
+      if (prof) {
+        currentProf = prof;
+        document.getElementById('profDash').classList.remove('hidden');
+        document.getElementById('profLabBadge').textContent = `${prof.core_lab} Lab`;
+        document.getElementById('profWelcome').textContent = prof.full_name;
+        document.getElementById('profCollegeTxt').textContent = `${prof.college_name}${prof.university ? ' • ' + prof.university : ''}`;
+        loadProfBatches();
+        return;
+      }
+
+      const { data: stud } = await db.from('students').select('*, batches(*)').eq('id', uid).single();
+      if (stud) {
+        document.getElementById('studDash').classList.remove('hidden');
+        document.getElementById('studWelcome').textContent = stud.full_name;
+        document.getElementById('studMeta').textContent = `Roll No: ${stud.roll_no} • ${stud.email}`;
+        const b = stud.batches;
+        document.getElementById('studBatchCard').innerHTML = `
+          <div class="text-xs text-sky-400 font-mono font-bold">BATCH: ${b.batch_code}</div>
+          <div class="font-bold text-sm">${b.class_name} (${b.year_sem})</div>
+          <div class="text-xs text-slate-400">${b.college_name} • Session ${b.academic_session}</div>
+        `;
+
+        const { data: links } = await db.from('batch_professors').select('core_lab, professors(full_name, equipment)').eq('batch_id', b.id);
+        document.getElementById('studProfList').innerHTML = (links || []).map(l => `
+          <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
+            <div class="text-xs font-bold text-emerald-400">${l.core_lab}</div>
+            <div class="font-semibold text-sm">${l.professors.full_name}</div>
+            <div class="text-xs text-slate-500">${l.professors.equipment || 'Core Biotech Lab'}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
