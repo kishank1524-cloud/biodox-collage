@@ -10,7 +10,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
   <!-- Top Navbar -->
-  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
     <div class="flex items-center gap-2">
       <span class="bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded text-sm">BD</span>
       <h1 class="font-bold text-lg tracking-tight">BioDox <span class="text-emerald-400 text-sm font-medium">College</span></h1>
@@ -20,7 +20,7 @@
     </button>
   </header>
 
-  <main class="max-w-md mx-auto p-4 pb-16">
+  <main class="max-w-md mx-auto p-4 pb-20">
     <!-- Status Banner -->
     <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
 
@@ -41,7 +41,7 @@
         </button>
       </form>
 
-      <!-- New Account Registration Form -->
+      <!-- Registration Box -->
       <div id="signupBox" class="hidden space-y-4">
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="roleProfBtn" onclick="setSignupRole('professor')" class="py-2.5 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold">
@@ -111,7 +111,6 @@
         </button>
       </div>
 
-      <!-- Complete Professor Profile -->
       <form id="recProfForm" onsubmit="saveRecoveredProf(event)" class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
         <input id="rpName" required placeholder="Full Name (e.g., Dr. A. Sharma)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
         <input id="rpCollege" required placeholder="College Name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
@@ -131,7 +130,6 @@
         </button>
       </form>
 
-      <!-- Complete Student Profile -->
       <form id="recStudForm" onsubmit="saveRecoveredStud(event)" class="hidden bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
         <div class="flex gap-2">
           <input id="rsBatchCode" required placeholder="Enter Batch Code (e.g., BT-26-A1B2)" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm uppercase" />
@@ -148,35 +146,95 @@
 
     <!-- ==================== PROFESSOR DASHBOARD ==================== -->
     <section id="profDash" class="hidden space-y-4">
+      <!-- Professor Header -->
       <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
         <span id="profLabBadge" class="inline-block bg-emerald-500/20 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full mb-2"></span>
         <h2 id="profWelcome" class="font-bold text-lg"></h2>
         <p id="profCollegeTxt" class="text-xs text-slate-400"></p>
       </div>
 
-      <form onsubmit="createBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
-        <h3 class="font-bold text-sm text-emerald-400">+ Create New Lab Batch</h3>
-        <input id="bClass" required placeholder="Class / Program (e.g., BSc Biotechnology)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <div class="grid grid-cols-2 gap-2">
-          <input id="bSession" required placeholder="Session (2025-26)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-          <input id="bYear" required placeholder="Year/Sem (2nd Yr)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-xl text-sm">
-          Generate Batch Number
-        </button>
-      </form>
+      <!-- Professor Navigation Tabs -->
+      <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+        <button id="pTabBatches" onclick="setProfTab('batches')" class="py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">Batches</button>
+        <button id="pTabProtocols" onclick="setProfTab('protocols')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Protocols</button>
+        <button id="pTabSchedule" onclick="setProfTab('schedule')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Schedule</button>
+      </div>
 
-      <form onsubmit="joinExistingBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
-        <h3 class="font-bold text-sm text-slate-300">Link Your Lab to an Existing Batch</h3>
-        <div class="flex gap-2">
-          <input id="joinCode" required placeholder="Paste Batch Code" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase" />
-          <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-4 rounded-xl text-xs font-bold">Join</button>
-        </div>
-      </form>
+      <!-- TAB 1: BATCHES -->
+      <div id="profTabBatches" class="space-y-4">
+        <form onsubmit="createBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-emerald-400">+ Create New Lab Batch</h3>
+          <input id="bClass" required placeholder="Class / Program (e.g., BSc Biotechnology)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="bSession" required placeholder="Session (2025-26)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+            <input id="bYear" required placeholder="Year/Sem (2nd Yr)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2 rounded-xl text-sm">
+            Generate Batch Number
+          </button>
+        </form>
 
-      <div class="space-y-2">
-        <h3 class="font-bold text-sm text-slate-400 px-1">Your Active Batches</h3>
-        <div id="profBatchList" class="space-y-2"></div>
+        <form onsubmit="joinExistingBatch(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2">
+          <h3 class="font-bold text-sm text-slate-300">Link Your Lab to an Existing Batch</h3>
+          <div class="flex gap-2">
+            <input id="joinCode" required placeholder="Paste Batch Code" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm uppercase" />
+            <button type="submit" class="bg-slate-700 hover:bg-slate-600 px-4 rounded-xl text-xs font-bold">Join</button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm text-slate-400 px-1">Your Active Batches</h3>
+          <div id="profBatchList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROTOCOLS -->
+      <div id="profTabProtocols" class="hidden space-y-4">
+        <form onsubmit="createProtocol(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-emerald-400">+ Write New Practical Protocol</h3>
+          <input id="protoTitle" required placeholder="Experiment Title (e.g., Gram Staining of Bacteria)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <textarea id="protoAim" rows="2" required placeholder="Aim of the experiment..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+          <textarea id="protoPrinciple" rows="2" placeholder="Principle / Theory (optional)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+          <textarea id="protoReq" rows="2" placeholder="Apparatus, Glassware & Reagents..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+          <textarea id="protoSteps" rows="4" required placeholder="Step-by-step Procedure (put each step on a new line)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+          <textarea id="protoPrecautions" rows="2" placeholder="Lab Precautions & Safety Notes..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea>
+          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Save Protocol to Lab Library
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm text-slate-400 px-1">Your Lab Protocols</h3>
+          <div id="profProtocolList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SCHEDULE LAB SESSIONS -->
+      <div id="profTabSchedule" class="hidden space-y-4">
+        <form onsubmit="scheduleSession(event)" class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-3">
+          <h3 class="font-bold text-sm text-emerald-400">+ Schedule Practical for a Batch</h3>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Select Batch</label>
+            <select id="schedBatch" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Select Protocol</label>
+            <select id="schedProto" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Practical Date</label>
+            <input id="schedDate" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <input id="schedNotes" placeholder="Pre-lab Note (e.g., Bring lab coat & 2 glass slides)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <button type="submit" class="w-full bg-emerald-500 text-slate-950 font-bold py-2.5 rounded-xl text-sm">
+            Publish Practical Schedule
+          </button>
+        </form>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm text-slate-400 px-1">Scheduled Lab Sessions</h3>
+          <div id="profSessionList" class="space-y-2"></div>
+        </div>
       </div>
     </section>
 
@@ -188,14 +246,48 @@
         <p id="studMeta" class="text-xs text-slate-400"></p>
       </div>
 
-      <div id="studBatchCard" class="bg-slate-900 p-4 rounded-2xl border border-sky-500/30 space-y-1"></div>
+      <!-- Student Navigation Tabs -->
+      <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
+        <button id="sTabPracticals" onclick="setStudTab('practicals')" class="py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950">Lab Practicals</button>
+        <button id="sTabBatch" onclick="setStudTab('batch')" class="py-2 rounded-lg text-xs font-bold text-slate-400">My Batch & Labs</button>
+      </div>
 
-      <div class="space-y-2">
-        <h3 class="font-bold text-sm text-slate-400 px-1">Your Enrolled Lab Professors</h3>
-        <div id="studProfList" class="space-y-2"></div>
+      <!-- TAB 1: PRACTICALS FEED -->
+      <div id="studTabPracticals" class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-bold text-sm text-slate-300">Scheduled Practicals</h3>
+          <select id="studLabFilter" onchange="renderStudSessions()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-300">
+            <option value="ALL">All Labs</option>
+          </select>
+        </div>
+        <div id="studSessionList" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 2: MY BATCH & PROFESSORS -->
+      <div id="studTabBatch" class="hidden space-y-4">
+        <div id="studBatchCard" class="bg-slate-900 p-4 rounded-2xl border border-sky-500/30 space-y-1"></div>
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm text-slate-400 px-1">Your Enrolled Lab Professors</h3>
+          <div id="studProfList" class="space-y-2"></div>
+        </div>
       </div>
     </section>
   </main>
+
+  <!-- ==================== FULL PROTOCOL READER MODAL ==================== -->
+  <div id="protocolModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-start justify-between gap-2">
+        <div>
+          <span id="modalLabBadge" class="inline-block bg-emerald-500/20 text-emerald-400 text-[11px] font-bold px-2 py-0.5 rounded-full mb-1"></span>
+          <h3 id="modalTitle" class="font-bold text-base leading-snug"></h3>
+          <p id="modalMeta" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeProtocolModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+      </div>
+      <div id="modalBody" class="p-4 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://brtcwkdvtgxkeeheveca.supabase.co';
@@ -204,7 +296,24 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentUser = null;
     let currentProf = null;
+    let currentStud = null;
     let verifiedBatchId = null;
+    let protocolCache = {};
+    let studSessionsCache = [];
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(d) {
+      if (!d) return '';
+      const dt = new Date(d + 'T00:00:00');
+      return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
 
     function showAlert(msg, isError = false) {
       const box = document.getElementById('alertBox');
@@ -212,9 +321,10 @@
       box.className = `mb-4 p-3 rounded-xl text-sm font-medium ${isError ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`;
       box.classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (!isError) setTimeout(() => box.classList.add('hidden'), 5000);
+      if (!isError) setTimeout(() => box.classList.add('hidden'), 4500);
     }
 
+    // ---------- TAB SWITCHERS ----------
     function setAuthMode(mode) {
       document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
       document.getElementById('signupBox').classList.toggle('hidden', mode !== 'signup');
@@ -236,6 +346,26 @@
       document.getElementById('recStudBtn').className = role === 'student' ? 'py-2.5 rounded-xl border border-sky-500 bg-sky-500/10 text-sky-400 text-sm font-bold' : 'py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 text-sm font-bold';
     }
 
+    function setProfTab(tab) {
+      ['batches', 'protocols', 'schedule'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('profTab' + cap).classList.toggle('hidden', t !== tab);
+        document.getElementById('pTab' + cap).className = t === tab
+          ? 'py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400';
+      });
+    }
+
+    function setStudTab(tab) {
+      ['practicals', 'batch'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('studTab' + cap).classList.toggle('hidden', t !== tab);
+        document.getElementById('sTab' + cap).className = t === tab
+          ? 'py-2 rounded-lg text-xs font-bold bg-sky-500 text-slate-950'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400';
+      });
+    }
+
     // ---------- AUTH HANDLERS ----------
     async function handleProfSignup(e) {
       e.preventDefault();
@@ -243,7 +373,6 @@
       const password = document.getElementById('pPass').value;
       const { data, error } = await db.auth.signUp({ email, password });
       if (error) return showAlert('Signup error: ' + error.message, true);
-      if (!data.user) return showAlert('No user returned from Auth.', true);
 
       const { error: dbErr } = await db.from('professors').insert({
         id: data.user.id,
@@ -254,11 +383,7 @@
         core_lab: document.getElementById('pLab').value,
         equipment: document.getElementById('pEquip').value.trim()
       });
-      if (dbErr) {
-        showAlert('Database error: ' + dbErr.message, true);
-        checkSession();
-        return;
-      }
+      if (dbErr) { showAlert('Database error: ' + dbErr.message, true); return checkSession(); }
       showAlert('Professor account created!');
       checkSession();
     }
@@ -285,9 +410,7 @@
       if (!code) return;
 
       const { data: batch, error } = await db.from('batches').select('*').eq('batch_code', code).maybeSingle();
-      if (error) {
-        return showAlert('Error checking batch: ' + error.message, true);
-      }
+      if (error) return showAlert('Error checking batch: ' + error.message, true);
       if (!batch) {
         verifiedBatchId = null;
         preview.classList.add('hidden');
@@ -296,10 +419,10 @@
 
       const { data: links } = await db.from('batch_professors').select('core_lab, professors(full_name)').eq('batch_id', batch.id);
       verifiedBatchId = batch.id;
-      const labs = (links || []).map(l => `${l.core_lab} (${l.professors?.full_name || 'Prof'})`).join(', ');
+      const labs = (links || []).map(l => `${esc(l.core_lab)} (${esc(l.professors?.full_name || 'Prof')})`).join(', ');
       preview.innerHTML = `
-        <div class="text-sky-400 font-bold">✓ Verified: ${batch.class_name} (${batch.year_sem})</div>
-        <div class="text-slate-300">${batch.college_name} • Session ${batch.academic_session}</div>
+        <div class="text-sky-400 font-bold">✓ Verified: ${esc(batch.class_name)} (${esc(batch.year_sem)})</div>
+        <div class="text-slate-300">${esc(batch.college_name)} • Session ${esc(batch.academic_session)}</div>
         <div class="text-slate-400">Linked Labs: ${labs || 'None yet'}</div>
       `;
       preview.classList.remove('hidden');
@@ -322,11 +445,7 @@
         roll_no: document.getElementById('sRoll').value.trim(),
         batch_id: verifiedBatchId
       });
-      if (dbErr) {
-        showAlert('Database error: ' + dbErr.message, true);
-        checkSession();
-        return;
-      }
+      if (dbErr) { showAlert('Database error: ' + dbErr.message, true); return checkSession(); }
       showAlert('Enrolled successfully!');
       checkSession();
     }
@@ -363,7 +482,7 @@
       location.reload();
     }
 
-    // ---------- PROFESSOR ACTIONS ----------
+    // ---------- PROFESSOR: BATCHES ----------
     async function createBatch(e) {
       e.preventDefault();
       const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -412,24 +531,251 @@
     async function loadProfBatches() {
       const { data } = await db.from('batch_professors').select('batches(*)').eq('professor_id', currentProf.id);
       const list = document.getElementById('profBatchList');
+      const schedSelect = document.getElementById('schedBatch');
+
       if (!data || data.length === 0) {
         list.innerHTML = `<p class="text-xs text-slate-500 p-3 bg-slate-900 rounded-xl">No batches yet. Create one above!</p>`;
+        schedSelect.innerHTML = `<option value="">Create a batch first...</option>`;
         return;
       }
+
       list.innerHTML = data.map(row => {
         const b = row.batches;
         return `
-          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-sm">${b.class_name} <span class="text-slate-400 font-normal">(${b.year_sem})</span></div>
-              <div class="text-xs text-slate-400">Session ${b.academic_session}</div>
+              <div class="font-bold text-sm">${esc(b.class_name)} <span class="text-slate-400 font-normal">(${esc(b.year_sem)})</span></div>
+              <div class="text-xs text-slate-400">Session ${esc(b.academic_session)}</div>
             </div>
-            <button onclick="navigator.clipboard.writeText('${b.batch_code}'); showAlert('Copied ${b.batch_code}!')" class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-mono font-bold">
-              ${b.batch_code} 📋
+            <button onclick="navigator.clipboard.writeText('${esc(b.batch_code)}'); showAlert('Copied ${esc(b.batch_code)}!')" class="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-xs font-mono font-bold shrink-0">
+              ${esc(b.batch_code)} 📋
             </button>
           </div>
         `;
       }).join('');
+
+      schedSelect.innerHTML = `<option value="">Choose a batch...</option>` + data.map(row => {
+        const b = row.batches;
+        return `<option value="${b.id}">${esc(b.batch_code)} — ${esc(b.class_name)} (${esc(b.year_sem)})</option>`;
+      }).join('');
+    }
+
+    // ---------- PROFESSOR: PROTOCOLS ----------
+    async function createProtocol(e) {
+      e.preventDefault();
+      const { error } = await db.from('protocols').insert({
+        professor_id: currentProf.id,
+        core_lab: currentProf.core_lab,
+        title: document.getElementById('protoTitle').value.trim(),
+        aim: document.getElementById('protoAim').value.trim(),
+        principle: document.getElementById('protoPrinciple').value.trim(),
+        requirements: document.getElementById('protoReq').value.trim(),
+        procedure_steps: document.getElementById('protoSteps').value.trim(),
+        precautions: document.getElementById('protoPrecautions').value.trim()
+      });
+      if (error) return showAlert('Protocol error: ' + error.message, true);
+      e.target.reset();
+      showAlert('Protocol saved to your Lab Library!');
+      loadProfProtocols();
+    }
+
+    async function loadProfProtocols() {
+      const { data } = await db.from('protocols').select('*').eq('professor_id', currentProf.id).order('created_at', { ascending: false });
+      const list = document.getElementById('profProtocolList');
+      const schedProto = document.getElementById('schedProto');
+
+      if (!data || data.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 p-3 bg-slate-900 rounded-xl">No protocols yet. Write your first lab manual above!</p>`;
+        schedProto.innerHTML = `<option value="">Write a protocol first...</option>`;
+        return;
+      }
+
+      data.forEach(p => { protocolCache[p.id] = { ...p, prof_name: currentProf.full_name }; });
+
+      list.innerHTML = data.map(p => `
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-bold text-sm text-slate-100">${esc(p.title)}</div>
+              <div class="text-xs text-slate-400 line-clamp-2 mt-0.5">${esc(p.aim)}</div>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="openProtocolModal('${p.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs font-bold py-1.5 rounded-lg">Read Manual</button>
+            <button onclick="deleteProtocol('${p.id}')" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold px-3 py-1.5 rounded-lg">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      schedProto.innerHTML = `<option value="">Choose a protocol...</option>` + data.map(p =>
+        `<option value="${p.id}">${esc(p.title)}</option>`
+      ).join('');
+    }
+
+    async function deleteProtocol(id) {
+      if (!confirm('Delete this protocol? Any scheduled sessions using it will also be removed.')) return;
+      const { error } = await db.from('protocols').delete().eq('id', id);
+      if (error) return showAlert(error.message, true);
+      showAlert('Protocol deleted.');
+      loadProfProtocols();
+      loadProfSessions();
+    }
+
+    // ---------- PROFESSOR: SCHEDULE ----------
+    async function scheduleSession(e) {
+      e.preventDefault();
+      const { error } = await db.from('lab_sessions').insert({
+        batch_id: document.getElementById('schedBatch').value,
+        professor_id: currentProf.id,
+        protocol_id: document.getElementById('schedProto').value,
+        core_lab: currentProf.core_lab,
+        session_date: document.getElementById('schedDate').value,
+        notes: document.getElementById('schedNotes').value.trim()
+      });
+      if (error) return showAlert('Schedule error: ' + error.message, true);
+      document.getElementById('schedNotes').value = '';
+      showAlert('Practical scheduled for batch!');
+      loadProfSessions();
+    }
+
+    async function loadProfSessions() {
+      const { data } = await db
+        .from('lab_sessions')
+        .select('*, batches(batch_code, class_name, year_sem), protocols(*)')
+        .eq('professor_id', currentProf.id)
+        .order('session_date', { ascending: true });
+
+      const list = document.getElementById('profSessionList');
+      if (!data || data.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 p-3 bg-slate-900 rounded-xl">No practicals scheduled yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = data.map(s => {
+        if (s.protocols) protocolCache[s.protocols.id] = { ...s.protocols, prof_name: currentProf.full_name, session_date: s.session_date, notes: s.notes };
+        return `
+          <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="bg-emerald-500/15 text-emerald-400 font-bold px-2 py-0.5 rounded-md">📅 ${formatDate(s.session_date)}</span>
+              <span class="font-mono text-slate-400">${esc(s.batches?.batch_code)}</span>
+            </div>
+            <div class="font-bold text-sm">${esc(s.protocols?.title || 'Protocol')}</div>
+            <div class="text-xs text-slate-400">${esc(s.batches?.class_name)} (${esc(s.batches?.year_sem)})</div>
+            ${s.notes ? `<div class="text-xs text-amber-300 bg-amber-500/10 px-2.5 py-1.5 rounded-lg">Note: ${esc(s.notes)}</div>` : ''}
+            <div class="flex gap-2 pt-1">
+              <button onclick="openProtocolModal('${s.protocol_id}')" class="flex-1 bg-slate-800 text-slate-200 text-xs font-bold py-1.5 rounded-lg">View Protocol</button>
+              <button onclick="deleteSession('${s.id}')" class="bg-red-500/10 text-red-400 text-xs font-bold px-3 py-1.5 rounded-lg">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteSession(id) {
+      if (!confirm('Remove this scheduled practical?')) return;
+      const { error } = await db.from('lab_sessions').delete().eq('id', id);
+      if (error) return showAlert(error.message, true);
+      showAlert('Session removed.');
+      loadProfSessions();
+    }
+
+    // ---------- STUDENT: PRACTICALS FEED ----------
+    async function loadStudSessions(batchId) {
+      const { data, error } = await db
+        .from('lab_sessions')
+        .select('*, protocols(*), professors(full_name)')
+        .eq('batch_id', batchId)
+        .order('session_date', { ascending: true });
+
+      if (error) return showAlert('Error loading practicals: ' + error.message, true);
+      studSessionsCache = data || [];
+
+      // Populate Lab Filter dropdown
+      const labs = [...new Set(studSessionsCache.map(s => s.core_lab))];
+      const filterEl = document.getElementById('studLabFilter');
+      filterEl.innerHTML = `<option value="ALL">All Labs (${studSessionsCache.length})</option>` +
+        labs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+
+      studSessionsCache.forEach(s => {
+        if (s.protocols) {
+          protocolCache[s.protocols.id] = {
+            ...s.protocols,
+            prof_name: s.professors?.full_name || 'Professor',
+            session_date: s.session_date,
+            notes: s.notes
+          };
+        }
+      });
+
+      renderStudSessions();
+    }
+
+    function renderStudSessions() {
+      const selectedLab = document.getElementById('studLabFilter').value;
+      const filtered = selectedLab === 'ALL'
+        ? studSessionsCache
+        : studSessionsCache.filter(s => s.core_lab === selectedLab);
+
+      const list = document.getElementById('studSessionList');
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 text-center space-y-1">
+            <div class="text-sm font-bold text-slate-300">No Practicals Scheduled Yet</div>
+            <p class="text-xs text-slate-500">When your linked lab professors schedule an experiment, the full manual will show up right here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => `
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="bg-sky-500/15 text-sky-400 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${esc(s.core_lab)}</span>
+            <span class="text-xs font-semibold text-emerald-400">📅 ${formatDate(s.session_date)}</span>
+          </div>
+          <div>
+            <h4 class="font-bold text-base text-slate-100">${esc(s.protocols?.title || 'Lab Practical')}</h4>
+            <p class="text-xs text-slate-400 mt-0.5">By ${esc(s.professors?.full_name || 'Professor')}</p>
+          </div>
+          <p class="text-xs text-slate-300 line-clamp-2">${esc(s.protocols?.aim || '')}</p>
+          ${s.notes ? `<div class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">📌 ${esc(s.notes)}</div>` : ''}
+          <button onclick="openProtocolModal('${s.protocol_id}')" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold py-2 rounded-xl text-xs">
+            Open Full Lab Manual →
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ---------- PROTOCOL READER MODAL ----------
+    function openProtocolModal(protocolId) {
+      const p = protocolCache[protocolId];
+      if (!p) return;
+
+      document.getElementById('modalLabBadge').textContent = `${p.core_lab} Lab`;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalMeta').textContent =
+        `${p.prof_name || ''}${p.session_date ? ' • Scheduled ' + formatDate(p.session_date) : ''}`;
+
+      const section = (label, content, accent = 'text-emerald-400') => content ? `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider ${accent}">${label}</div>
+          <div class="text-xs text-slate-200 leading-relaxed whitespace-pre-line">${esc(content)}</div>
+        </div>
+      ` : '';
+
+      document.getElementById('modalBody').innerHTML =
+        (p.notes ? section('Professor Pre-Lab Note', p.notes, 'text-amber-400') : '') +
+        section('Aim', p.aim, 'text-emerald-400') +
+        section('Principle / Theory', p.principle, 'text-sky-400') +
+        section('Requirements (Apparatus & Reagents)', p.requirements, 'text-purple-400') +
+        section('Procedure', p.procedure_steps, 'text-emerald-400') +
+        section('Precautions', p.precautions, 'text-rose-400');
+
+      document.getElementById('protocolModal').classList.remove('hidden');
+    }
+
+    function closeProtocolModal() {
+      document.getElementById('protocolModal').classList.add('hidden');
     }
 
     // ---------- ROUTING / SESSION CHECK ----------
@@ -453,35 +799,40 @@
         document.getElementById('profLabBadge').textContent = `${prof.core_lab} Lab`;
         document.getElementById('profWelcome').textContent = prof.full_name;
         document.getElementById('profCollegeTxt').textContent = `${prof.college_name}${prof.university ? ' • ' + prof.university : ''}`;
+        document.getElementById('schedDate').value = new Date().toISOString().split('T')[0];
         loadProfBatches();
+        loadProfProtocols();
+        loadProfSessions();
         return;
       }
 
       const { data: stud, error: studErr } = await db.from('students').select('*, batches(*)').eq('id', uid).maybeSingle();
       if (studErr) return showAlert('Database read error: ' + studErr.message, true);
       if (stud) {
+        currentStud = stud;
         document.getElementById('studDash').classList.remove('hidden');
         document.getElementById('studWelcome').textContent = stud.full_name;
         document.getElementById('studMeta').textContent = `Roll No: ${stud.roll_no} • ${stud.email}`;
         const b = stud.batches;
         document.getElementById('studBatchCard').innerHTML = `
-          <div class="text-xs text-sky-400 font-mono font-bold">BATCH: ${b.batch_code}</div>
-          <div class="font-bold text-sm">${b.class_name} (${b.year_sem})</div>
-          <div class="text-xs text-slate-400">${b.college_name} • Session ${b.academic_session}</div>
+          <div class="text-xs text-sky-400 font-mono font-bold">BATCH: ${esc(b.batch_code)}</div>
+          <div class="font-bold text-sm">${esc(b.class_name)} (${esc(b.year_sem)})</div>
+          <div class="text-xs text-slate-400">${esc(b.college_name)} • Session ${esc(b.academic_session)}</div>
         `;
 
         const { data: links } = await db.from('batch_professors').select('core_lab, professors(full_name, equipment)').eq('batch_id', b.id);
         document.getElementById('studProfList').innerHTML = (links || []).map(l => `
           <div class="bg-slate-900 p-3.5 rounded-xl border border-slate-800">
-            <div class="text-xs font-bold text-emerald-400">${l.core_lab}</div>
-            <div class="font-semibold text-sm">${l.professors.full_name}</div>
-            <div class="text-xs text-slate-500">${l.professors.equipment || 'Core Biotech Lab'}</div>
+            <div class="text-xs font-bold text-emerald-400">${esc(l.core_lab)}</div>
+            <div class="font-semibold text-sm">${esc(l.professors.full_name)}</div>
+            <div class="text-xs text-slate-500">${esc(l.professors.equipment || 'Core Biotech Lab')}</div>
           </div>
         `).join('');
+
+        loadStudSessions(b.id);
         return;
       }
 
-      // Logged in via Auth, but profile row not created yet
       document.getElementById('loggedInEmailTxt').textContent = `Signed in as ${session.user.email} — pick your role below to complete setup:`;
       document.getElementById('completeProfileView').classList.remove('hidden');
     }
